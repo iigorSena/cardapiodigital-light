@@ -1,70 +1,23 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, #E40DB0">
-  <title>Doce Pecado</title>
-  <link rel="stylesheet" href="css/style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#782344">
+  <title>Doce Pecado | Cardápio Digital</title>
+  <link rel="stylesheet" href="css/app.css">
+  <script defer src="js/lista-produtos.js"></script>
+  <script defer src="js/app.js"></script>
 </head>
-<body>
-  <header>
-    <div class="logo-nome">
-      <img src="img/logo.png" alt="Joicy Bolos" class="logo">
-      <h1>Doce Pecado - Cardápio Digital</h1>
-    </div>
-  </header>
-
-  <main id="cardapio" class="cardapio">
-    <nav class="menu">
-      <a class="btn-categoria" href="#sec-olo_decorado">Bolos Decorados</a>
-      <a class="btn-categoria" href="#sec-doces">Doces</a>
-      <a class="btn-categoria" href="#sec-doces_cento">Doces - Cento</a>
-    </nav>
-    <section id="sec-olo_decorado" class="categoria">
-      <h2>Bolos Decorados</h2>
-      <span id="pedido-min">Pedido mínimo de 1kg para bolos.</span>
-      <div class="lista-produtos" id="lista-bolo-decorado"></div>
+<body data-page="menu">
+  <header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">DP</span><span>Doce Pecado<small>Confeitaria</small></span></a><button class="cart-link" id="open-cart">Carrinho <span id="cart-count">0</span></button></header>
+  <main class="shell">
+    <section class="hero">
+      <div><span class="eyebrow">CONFEITARIA ARTESANAL</span><h1>Um doce para cada ocasião.</h1><p>Explore nosso cardápio, escolha seus favoritos e monte seu pedido.</p></div>
+      <div class="hero-art"><img src="img/Bolos/Bolo-Vintage.png" alt="Bolo decorado artesanal"></div>
     </section>
-
-    <section id="sec-doces" class="categoria">
-      <h2>Doces</h2>
-      <div class="lista-produtos" id="lista-doces"></div>
-    </section>
-
-    <section id="sec-doces_cento" class="categoria">
-      <h2>Doces - Cento</h2>
-      <div class="lista-produtos" id="lista-doces_cento"></div>
-    </section>
+    <nav id="categories" class="categories" aria-label="Categorias"></nav>
+    <section class="catalog"><div class="section-heading"><div><span class="eyebrow">NOSSO CARDÁPIO</span><h2 id="category-title">Bolos decorados</h2></div><span id="product-count" class="muted"></span></div><div id="products" class="product-grid"></div></section>
   </main>
-
-
-<!-- Botão Fixo carrinho -->
-<button id="btn-carrinho" disabled>
-  <img src="img/carrinho.png" alt="WhatsApp">
-  <div id="notificacao-carrinho">0</div>
-</button>
-
-
-<footer class="rodape">
-    <div class="contato-item">
-      <a href="https://www.instagram.com/joicybolos?igsh=MXkxMGRlOXU4YTdqYQ==">
-        <img src="img/instagram.png" alt="Instagram">
-        <span>docepecado</span>
-      </a>
-    </div>
-    <div class="contato-item">
-      <img src="img/facebook.png" alt="Facebook">
-      <span>docepecado</span>
-    </div>
-    <div class="contato-item">
-      <a href="https://wa.link/gs79ff">
-        <img src="img/whatsapp.png" alt="WhatsApp">
-        <span>(98) 9 8266-3835</span>
-      </a>
-    </div>
-</footer>
-
-  <script src="js/lista-produtos.js"></script>
-  <script src="js/script_functions.js"></script>
-</body>
-</html>
+  <footer class="footer">Doce Pecado · Cardápio digital</footer>
+</body></html>

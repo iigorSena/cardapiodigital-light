@@ -66,7 +66,7 @@ const cardapioData = {
       valor: 110
     },
     {
-      imagem: 'img/Bolos/Bolo-Vintage.jpg',
+      imagem: 'img/Bolos/Bolo-Vintage.JPG',
       descricao: 'Bolo Vintage',
       massa: 'Massa de chocolate Amateigada',
       preco_kg: 'R$ 130,00 kg',
@@ -102,7 +102,7 @@ const cardapioData = {
     valor: 6
   },
   {
-    imagem: 'img/doces/bem-vivido.jpg',
+    imagem: 'img/doces/Bem-vivido.jpg',
     descricao: 'Bem-vivido',
     preco: 'R$ 7,50',
     und: 'und',
@@ -113,7 +113,7 @@ const cardapioData = {
   // Doces cento
   'doces_cento': [
   {
-    imagem: 'img/doces/brigadeiro.jpg',
+    imagem: 'img/doces/brigadeiro.JPG',
     descricao: 'Brigadeiro',
     preco: 'R$ 150,00 cento',
     und: 'Cento',
@@ -121,7 +121,7 @@ const cardapioData = {
     valor: 150
   },
   {
-    imagem: 'img/doces/beijinho.jpg',
+    imagem: 'img/doces/beijinho.JPG',
     descricao: 'Beijinho',
     preco: 'R$ 150,00 cento',
     und: 'Cento',
@@ -129,7 +129,7 @@ const cardapioData = {
     valor: 150
   },
   {
-    imagem: 'img/doces/café.jpg',
+    imagem: 'img/doces/café.JPG',
     descricao: 'Café',
     preco: 'R$ 150,00 cento',
     und: 'Cento',
@@ -145,7 +145,7 @@ const cardapioData = {
     valor: 150
   },
   {
-    imagem: 'img/doces/prestigio.jpg',
+    imagem: 'img/doces/prestigio.JPG',
     descricao: 'Prestígio',
     preco: 'R$ 150,00 cento',
     und: 'Cento',
@@ -153,7 +153,7 @@ const cardapioData = {
     valor: 150
   },
   {
-    imagem: 'img/doces/ball.jpg',
+    imagem: 'img/doces/ball.JPG',
     descricao: 'Ball',
     preco: 'R$ 150,00 cento',
     und: 'Cento',
@@ -161,7 +161,7 @@ const cardapioData = {
     valor: 150
   },
   {
-    imagem: 'img/doces/brigadeiro-branco.jpg',
+    imagem: 'img/doces/brigadeiro-branco.JPG',
     descricao: 'Brigadeiro Branco',
     preco: 'R$ 150,00 cento',
     und: 'Cento',
@@ -169,7 +169,7 @@ const cardapioData = {
     valor: 150
   },
   {
-    imagem: 'img/doces/ninho.jpeg',
+    imagem: 'img/doces/Ninho.jpeg',
     descricao: 'Ninho',
     preco: 'R$ 150,00 cento',
     und: 'Cento',
@@ -177,7 +177,7 @@ const cardapioData = {
     valor: 150
   },
   {
-    imagem: 'img/doces/coco-queimado.jpg',
+    imagem: 'img/doces/coco-queimado.JPG',
     descricao: 'Coco Queimado',
     preco: 'R$ 150,00 cento',
     und: 'Cento',
