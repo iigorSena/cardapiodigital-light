@@ -37,3 +37,6 @@
 .order-status-badge[data-status="2"], .order-status-badge[data-status="3"] { background:#e5edfa; color:#234a84; }
 .order-status-badge[data-status="4"] { background:#e0eee4; color:#275b36; }
 .panel-status-field { display:grid; gap:6px; margin:16px 0; max-width:340px; }
+
+.pizza-breakdown { color:var(--ink); font-size:.9rem; font-weight:650; }
+.pizza-breakdown:empty { display:none; }

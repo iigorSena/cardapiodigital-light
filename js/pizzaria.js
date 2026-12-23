@@ -35,7 +35,9 @@
   const btn=(text,cls,fn)=>{const n=el('button',cls,text);n.type='button';n.addEventListener('click',fn);return n;};
   const guide=message=>window.showMenuGuide?.(message);
   const image=(name,alt)=>{const box=el('div','food-photo'),img=el('img');img.src='img/pizzaria/'+name+'.webp';img.alt=alt;img.loading='lazy';box.append(img);return box;};
-  function pizzaPrice(size,ids){const i=sizes.findIndex(s=>s.id===size);return Math.max(...ids.map(id=>flavors.find(f=>f.id===id).prices[i]));}
+  function flavorPrice(size,id){const i=sizes.findIndex(s=>s.id===size);return flavors.find(f=>f.id===id).prices[i];}
+  function portionPrice(size,id,halves){return round(flavorPrice(size,id)/(halves?2:1));}
+  function pizzaPrice(size,ids){return round(ids.reduce((sum,id)=>sum+portionPrice(size,id,ids.length===2),0));}
   function name(row){return row.type==='pizza'?'Pizza '+sizes.find(s=>s.id===row.size).name+' · '+row.flavors.map(id=>flavors.find(f=>f.id===id).name).join(' / '):foods.find(f=>f.id===row.id).name;}
   function price(row){return row.type==='pizza'?pizzaPrice(row.size,row.flavors):foods.find(f=>f.id===row.id).price;}
   function isBurger(row){return row.type==='food' && foods.find(f=>f.id===row.id)?.cat==='hamburgueres';}
@@ -80,18 +82,25 @@
     let qty=1;
     const cost=el('div','builder-price'),amount=el('strong');cost.append(el('span','','Total das pizzas'),amount);
     const quantity=quantityControl('pizza',n=>{qty=n;refresh();});
-    const note=el('p','builder-note','Para dois sabores, o valor é o do sabor de maior preço.');
+    const breakdown=el('p','pizza-breakdown');breakdown.setAttribute('aria-live','polite');
+    const note=el('p','builder-note','Em dois sabores, cada metade custa 50% do preço do respectivo sabor.');
     const addButton=btn('Adicionar ao carrinho','solid',()=>{const ids=chosen();if(!ids)return;add({type:'pizza',size:size.value,flavors:ids.slice().sort()},qty);addButton.textContent='Adicionado ✓';setTimeout(()=>addButton.textContent='Adicionar ao carrinho',1500);});
     function chosen(){if(one.checked)return [first.value];return first.value===second.value?null:[first.value,second.value];}
     function refresh(){
       secondField.hidden=!two.checked;
       if(two.checked && first.value===second.value)second.value=flavors.find(f=>f.id!==first.value).id;
-      const ids=chosen();amount.textContent=ids?fmt(pizzaPrice(size.value,ids)*qty):'Escolha sabores diferentes';
+      const halves=two.checked;
+      [first,second].forEach(select=>[...select.options].forEach(option=>{
+        const flavor=flavors.find(f=>f.id===option.value);
+        option.textContent=flavor.name+' · '+fmt(portionPrice(size.value,flavor.id,halves))+(halves?' / metade':' / pizza');
+      }));
+      const ids=chosen();amount.textContent=ids?fmt(round(pizzaPrice(size.value,ids)*qty)):'Escolha sabores diferentes';
+      breakdown.textContent=ids&&halves?ids.map(id=>flavors.find(f=>f.id===id).name+' '+fmt(portionPrice(size.value,id,true))).join(' + ')+' = '+fmt(pizzaPrice(size.value,ids))+' por pizza':'';
       addButton.disabled=!ids;
     }
     [size,one,two,first,second].forEach(c=>c.addEventListener('change',refresh));
-    two.addEventListener('change',()=>{if(two.checked)guide('Escolha dois sabores diferentes. O preço considera o sabor de maior valor.');});
-    fields.append(quantity,cost,note,addButton);refresh();return box;
+    two.addEventListener('change',()=>{if(two.checked)guide('Escolha dois sabores. Cada metade custa 50% do preço do próprio sabor.');});
+    fields.append(quantity,breakdown,cost,note,addButton);refresh();return box;
   }
   const categories=[['pizzas','Pizzas'],['hamburgueres','Hambúrgueres'],['combos','Combos'],['lasanhas','Lasanhas'],['bebidas','Bebidas']];
   function menu(){
