@@ -186,7 +186,7 @@
       list.replaceChildren();
       if(!cart.length) {
         const empty=el('div','empty');empty.append(el('h2','','Seu carrinho está vazio'),el('p','muted','Escolha produtos no cardápio para continuar.'));
-        const a=el('a','back','Voltar ao cardápio');a.href='index.html';empty.append(a);list.append(empty);
+        const a=el('a','back','Voltar ao cardápio');a.href='doceria.html';empty.append(a);list.append(empty);
       }
       cart.forEach((row,index)=>{
         const p=byId.get(row.id), card=el('article','product review-product'), body=el('div','product-body');
