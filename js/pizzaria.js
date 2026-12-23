@@ -24,7 +24,7 @@
   ];
   const extras=[{name:'Alface',price:0},{name:'Tomate',price:0},{name:'Cebola caramelizada',price:2},{name:'Queijo extra',price:3},{name:'Bacon extra',price:4},{name:'Molho da casa',price:0}];
   // Valores de exemplo para a demonstração em São Luís.
-  const districts=[['Centro',7],['São Francisco',8],['Renascença',9],['Ponta d’Areia',10],['Calhau',11],['Cohama',10],['Cohafuma',11],['Turu',13],['Olho d’Água',14],['Anil',11],['Vinhais',10],['Maranhão Novo',10],['Angelim',12],['Cohab',14],['Cidade Olímpica',18],['Cidade Operária',17],['São Cristóvão',15],['Coroadinho',12],['João Paulo',10],['Monte Castelo',9],['Liberdade',9],['Alemanha',9],['Bequimão',11],['Parque Shalom',12],['Jardim Eldorado',13],['Vila Palmeira',10]];
+  const districts=window.SAO_LUIS_DELIVERY;
   const cartKey='pizza-demo-cart-v1',orderKey='pizza-demo-order-v1';
   function read(key,fallback){try{return JSON.parse(sessionStorage.getItem(key))??fallback;}catch{return fallback;}}
   function write(key,value){sessionStorage.setItem(key,JSON.stringify(value));}
