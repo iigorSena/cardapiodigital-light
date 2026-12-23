@@ -13,7 +13,8 @@
   const isCake = p => p.category === 'bolo-decorado';
   const rounded = n => Math.round((n + Number.EPSILON) * 100) / 100;
   const extraPrice = name => (RECHEIOS_PAGOS.find(r => r.nome === name) || {}).valor || 0;
-  const lineTotal = row => rounded(byId.get(row.id).valor * row.qty + extraPrice(row.fill));
+  const fillsFor = row => Array.isArray(row.fills) ? row.fills.slice(0,2) : row.fill ? [row.fill] : [];
+  const lineTotal = row => rounded(byId.get(row.id).valor * row.qty + fillsFor(row).reduce((sum,name)=>sum+extraPrice(name),0));
   const total = () => rounded(cart.reduce((sum,row) => sum + lineTotal(row),0));
   const save = () => write(cartKey, cart);
   const el = (tag, cls, text) => {const n=document.createElement(tag); if(cls)n.className=cls; if(text !== undefined)n.textContent=text; return n;};
@@ -30,7 +31,7 @@
     return icon;
   }
   function button(label, cls, action) {const b=el('button',cls,label);b.type='button';b.addEventListener('click',action);return b;}
-  function add(id, qty) {const row=cart.find(x=>x.id===id);if(row)row.qty=rounded(row.qty+qty);else cart.push({id,qty,fill:''});save();updateCount();}
+  function add(id, qty) {const row=cart.find(x=>x.id===id);if(row)row.qty=rounded(row.qty+qty);else cart.push({id,qty,fills:[]});save();updateCount();}
   function updateCount() {const count=document.getElementById('cart-count');if(count)count.textContent=cart.length;}
   function unit(p) {return isCake(p) ? 'kg' : p.und === 'Cento' ? 'cento' : 'un.';}
   function quantity(p, value, onChange) {
@@ -108,7 +109,8 @@
       const list=el('div','product-list'), cards=[];
       items.forEach(p=>{
         const card=el('article','product');card.append(image(p,'product-image'));
-        const body=el('div','product-body');body.append(el('span','tag',unit(p)),el('h3','',p.descricao));
+        const body=el('div','product-body');
+        body.append(el('h3','',p.descricao));
         if(p.massa)body.append(el('p','muted',p.massa));
         const price=el('strong','price',money.format(p.valor)+' / '+unit(p));
         body.append(price);
@@ -172,29 +174,65 @@
   }
   function checkout() {
     const list=document.getElementById('checkout-items'), lines=document.getElementById('summary-lines'), send=document.getElementById('send-order');
-    function render() {
-      list.replaceChildren();lines.replaceChildren();
-      if(!cart.length) {const empty=el('div','empty');empty.append(el('h2','','Seu carrinho está vazio'),el('p','muted','Escolha produtos no cardápio para continuar.'));const a=el('a','back','Voltar ao cardápio');a.href='index.html';empty.append(a);list.append(empty);}
-      cart.forEach((row,index)=>{
-        const p=byId.get(row.id), card=el('article','review-card'), info=el('div','review-info');
-        card.append(image(p,'review-image'));info.append(el('h3','',p.descricao),el('p','muted',p.massa || unit(p)));
-        info.append(quantity(p,row.qty,n=>{row.qty=n;save();render();}));
-        if(isCake(p)) {
-          const label=el('label','fill-label','Recheio');const select=el('select');select.append(new Option('Selecione um recheio',''));
-          RECHEIOS_GRATIS.forEach(name=>select.append(new Option(name+' · grátis',name)));
-          RECHEIOS_PAGOS.forEach(r=>select.append(new Option(r.nome+' · + '+money.format(r.valor),r.nome)));
-          select.value=row.fill||'';select.addEventListener('change',()=>{row.fill=select.value;save();render();});label.append(select);info.append(label);
-        }
-        info.append(el('strong','price',money.format(lineTotal(row))));
-        info.append(button('Remover','remove',()=>{cart.splice(index,1);save();render();}));
-        card.append(info);list.append(card);
-        const line=el('div','summary-line');line.append(el('span','',row.qty+' '+unit(p)+' · '+p.descricao),el('strong','',money.format(lineTotal(row))));lines.append(line);
+    function updateSummary() {
+      lines.replaceChildren();
+      cart.forEach(row=>{
+        const p=byId.get(row.id), line=el('div','summary-line');
+        line.append(el('span','',row.qty+' '+unit(p)+' · '+p.descricao),el('strong','',money.format(lineTotal(row))));lines.append(line);
       });
       document.getElementById('total-value').textContent=money.format(total());send.disabled=!cart.length;
     }
+    function render() {
+      list.replaceChildren();
+      if(!cart.length) {
+        const empty=el('div','empty');empty.append(el('h2','','Seu carrinho está vazio'),el('p','muted','Escolha produtos no cardápio para continuar.'));
+        const a=el('a','back','Voltar ao cardápio');a.href='index.html';empty.append(a);list.append(empty);
+      }
+      cart.forEach((row,index)=>{
+        const p=byId.get(row.id), card=el('article','product review-product'), body=el('div','product-body');
+        card.append(image(p,'product-image'));
+        body.append(el('h3','',p.descricao));
+        if(p.massa)body.append(el('p','muted',p.massa));
+        body.append(el('strong','price',money.format(p.valor)+' / '+unit(p)));card.append(body);
+        const footer=el('div','product-footer'), itemTotal=el('strong','item-total');
+        itemTotal.setAttribute('aria-live','polite');
+        function refresh() {
+          itemTotal.textContent='Total do item: '+money.format(lineTotal(row));save();updateSummary();
+        }
+        if(isCake(p)) {
+          const field=el('fieldset','accompaniments');
+          field.append(el('legend','','Acompanhamentos'));
+          const hint=el('span','accompaniment-hint','Selecione até 2 acompanhamentos.');hint.id='fill-hint-'+index;
+          field.setAttribute('aria-describedby',hint.id);field.append(hint);
+          const options=el('div','accompaniment-options'), checks=[];
+          const selected=new Set(fillsFor(row));
+          const choices=[...RECHEIOS_GRATIS.map(name=>({name,price:0})),...RECHEIOS_PAGOS.map(r=>({name:r.nome,price:r.valor}))];
+          function syncChecks() {
+            checks.forEach(({input,name})=>{input.checked=selected.has(name);input.disabled=selected.size>=2&&!selected.has(name);});
+          }
+          choices.forEach(({name,price})=>{
+            const label=el('label','accompaniment-option'), input=el('input');input.type='checkbox';input.value=name;
+            label.append(input,el('span','',name),el('small','',price?'+'+money.format(price):'Grátis'));
+            checks.push({input,name});
+            input.addEventListener('change',()=>{
+              if(input.checked && selected.size<2)selected.add(name);
+              else selected.delete(name);
+              row.fills=[...selected];delete row.fill;syncChecks();refresh();
+            });
+            options.append(label);
+          });
+          syncChecks();field.append(options);card.append(field);
+        }
+        const actions=el('div','product-actions');
+        actions.append(quantity(p,row.qty,n=>{row.qty=n;refresh();}),button('Remover','remove',()=>{cart.splice(index,1);save();render();}));
+        footer.append(actions,itemTotal);card.append(footer);list.append(card);
+        itemTotal.textContent='Total do item: '+money.format(lineTotal(row));
+      });
+      updateSummary();
+    }
     send.addEventListener('click',()=>{
       if(!cart.length)return;
-      const order={id:String(Date.now()).slice(-6),created:new Date().toISOString(),items:cart.map(row=>({...row,description:byId.get(row.id).descricao,massa:byId.get(row.id).massa||'',unit:unit(byId.get(row.id)),amount:lineTotal(row)})),total:total()};
+      const order={id:String(Date.now()).slice(-6),created:new Date().toISOString(),items:cart.map(row=>({...row,fills:fillsFor(row),description:byId.get(row.id).descricao,massa:byId.get(row.id).massa||'',unit:unit(byId.get(row.id)),amount:lineTotal(row)})),total:total()};
       write(orderKey,order);cart=[];save();send.disabled=true;document.getElementById('success').hidden=false;
       setTimeout(()=>location.href='painel.html',2000);
     });render();
@@ -205,9 +243,9 @@
     container.append(el('div','incoming','● Novo pedido recebido'));
     const card=el('article','order-card'), head=el('div','order-head');
     head.append(el('h3','','Pedido #'+order.id),el('span','badge','Recebido'));card.append(head,el('p','muted',new Date(order.created).toLocaleString('pt-BR')));
-    order.items.forEach(item=>{const line=el('div','order-line');const detail=el('div','');detail.append(el('strong','',item.description),el('p','muted',item.qty+' '+item.unit+(item.massa?' · '+item.massa:'')));if(item.fill)detail.append(el('p','muted','Recheio: '+item.fill));line.append(detail,el('strong','',money.format(item.amount)));card.append(line);});
+    order.items.forEach(item=>{const line=el('div','order-line');const detail=el('div','');detail.append(el('strong','',item.description),el('p','muted',item.qty+' '+item.unit+(item.massa?' · '+item.massa:'')));if(fillsFor(item).length)detail.append(el('p','muted','Acompanhamentos: '+fillsFor(item).join(', ')));line.append(detail,el('strong','',money.format(item.amount)));card.append(line);});
     const foot=el('div','total');foot.append(el('span','','Total'),el('strong','',money.format(order.total)));card.append(foot);
-    const message=['Pedido Doce Pecado #'+order.id,'',...order.items.map((item,i)=>(i+1)+'. '+item.description+' — '+item.qty+' '+item.unit+(item.massa?' · '+item.massa:'')+(item.fill?' · Recheio: '+item.fill:'')+' · '+money.format(item.amount)),'','Total: '+money.format(order.total)].join('\n');
+    const message=['Pedido Doce Pecado #'+order.id,'',...order.items.map((item,i)=>(i+1)+'. '+item.description+' — '+item.qty+' '+item.unit+(item.massa?' · '+item.massa:'')+(fillsFor(item).length?' · Acompanhamentos: '+fillsFor(item).join(', '):'')+' · '+money.format(item.amount)),'','Total: '+money.format(order.total)].join('\n');
     const share=el('a','primary share-order','Compartilhar pelo WhatsApp');share.href='https://wa.me/5598982663835?text='+encodeURIComponent(message);share.target='_blank';share.rel='noopener noreferrer';card.append(share);container.append(card);
   }
   const page=document.body.dataset.page;if(page==='menu')menu();if(page==='checkout')checkout();if(page==='panel')panel();setupGuide();

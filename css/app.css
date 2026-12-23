@@ -142,3 +142,22 @@ html { scroll-behavior: smooth; }
 }
 
 .product-list .product[hidden] { display:none; }
+
+
+/* Cards e acompanhamentos na revisão */
+.review-product .accompaniments {
+  grid-column:1 / -1; margin:0 14px 12px; padding:10px 12px;
+  border:1px solid var(--line); border-radius:12px; min-width:0;
+}
+.accompaniments legend { color:var(--berry); font-weight:700; padding:0 4px; }
+.accompaniment-hint { display:block; color:var(--muted); font-size:.85rem; margin-bottom:8px; }
+.accompaniment-options { display:grid; gap:5px; }
+.accompaniment-option {
+  display:flex; align-items:flex-start; gap:8px; padding:6px 0;
+  border-bottom:1px solid var(--line); font-size:.9rem; cursor:pointer;
+}
+.accompaniment-option:last-child { border-bottom:0; }
+.accompaniment-option input { accent-color:var(--berry); margin:3px 0 0; flex-shrink:0; }
+.accompaniment-option span { flex:1; }
+.accompaniment-option small { white-space:nowrap; color:var(--berry); }
+.accompaniment-option:has(input:disabled) { opacity:.55; cursor:default; }
