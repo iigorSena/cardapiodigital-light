@@ -55,7 +55,7 @@
     box.querySelector('.tutorial-step').textContent='Tutorial · '+step+' de 4';
     box.querySelector('.tutorial-status').textContent=message;
     box.classList.remove('leaving');box.hidden=false;
-    guideTimer=setTimeout(dismissGuide,4000);
+    guideTimer=setTimeout(dismissGuide,10000);
   }
   function dismissGuide() {
     const box=document.getElementById('tutorial-tip');if(!box)return;
@@ -110,13 +110,25 @@
         const card=el('article','product');card.append(image(p,'product-image'));
         const body=el('div','product-body');body.append(el('span','tag',unit(p)),el('h3','',p.descricao));
         if(p.massa)body.append(el('p','muted',p.massa));
-        body.append(el('strong','price',money.format(p.valor)+' / '+unit(p)));
-        let qty=1;const controls=quantity(p,1,n=>qty=n);
+        const price=el('strong','price',money.format(p.valor)+' / '+unit(p));
+        body.append(price);
+        const itemTotal=el('strong','item-total');
+        itemTotal.setAttribute('aria-live','polite');
+        let qty=1;
+        const updateItemTotal=n=>{
+          qty=n;itemTotal.textContent='Total do item: '+money.format(rounded(p.valor*n));
+        };
+        const controls=quantity(p,1,updateItemTotal);
+        controls.querySelector('input').addEventListener('input',event=>{
+          const n=event.target.valueAsNumber;
+          if(Number.isFinite(n) && n>=1 && (isCake(p) || Number.isInteger(n)))updateItemTotal(n);
+        });
+        updateItemTotal(1);
         const feedback=el('span','feedback');feedback.setAttribute('role','status');
         const actions=el('div','product-actions');
         const addButton=button('Adicionar ao carrinho','primary add-to-cart',()=>{add(p.id,qty);showGuide(2,'Clique no carrinho para revisar seu pedido.');feedback.textContent='Adicionado ao carrinho';setTimeout(()=>feedback.textContent='',1800);});
         addButton.prepend(cartIcon());actions.append(controls,addButton);
-        body.append(actions,feedback);card.append(body);list.append(card);
+        body.append(actions,itemTotal,feedback);card.append(body);list.append(card);
         cards.push({card,searchText:normalize([p.descricao,p.massa||'',label,unit(p)].join(' '))});
       });
       section.append(list);catalog.append(section);sections.push({key,section,cards,count});

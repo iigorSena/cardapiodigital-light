@@ -93,3 +93,15 @@ html { scroll-behavior: smooth; }
 .cart-icon { display:block; flex-shrink:0; }
 .cart-link, .add-to-cart { display:inline-flex; align-items:center; justify-content:center; gap:8px; }
 .cart-link span { margin-left:0; }
+
+
+/* Imagens quadradas e total de cada produto */
+.product-list .product-image {
+  align-self:flex-start;
+  aspect-ratio:1 / 1;
+  object-fit:cover;
+  object-position:center;
+}
+.product-list .product { align-items:flex-start; }
+.product-list .product-body { align-self:stretch; }
+.item-total { color:var(--berry); font-size:.95rem; }
