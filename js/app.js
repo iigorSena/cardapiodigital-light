@@ -128,7 +128,8 @@
         const actions=el('div','product-actions');
         const addButton=button('Adicionar ao carrinho','primary add-to-cart',()=>{add(p.id,qty);showGuide(2,'Clique no carrinho para revisar seu pedido.');feedback.textContent='Adicionado ao carrinho';setTimeout(()=>feedback.textContent='',1800);});
         addButton.prepend(cartIcon());actions.append(controls,addButton);
-        body.append(actions,itemTotal,feedback);card.append(body);list.append(card);
+        const footer=el('div','product-footer');
+        footer.append(actions,itemTotal,feedback);card.append(body,footer);list.append(card);
         cards.push({card,searchText:normalize([p.descricao,p.massa||'',label,unit(p)].join(' '))});
       });
       section.append(list);catalog.append(section);sections.push({key,section,cards,count});
