@@ -41,13 +41,26 @@
   function isBurger(row){return row.type==='food' && foods.find(f=>f.id===row.id)?.cat==='hamburgueres';}
   function extra(row){return (row.extras||[]).reduce((sum,n)=>sum+(extras.find(e=>e.name===n)?.price||0),0);}
   function line(row){return round((price(row)+extra(row))*row.qty);}
-  function add(row){
+  function add(row,qty=1){
     const key=JSON.stringify([row.type,row.id||'',row.size||'',row.flavors||[]]);
     const existing=cart.find(r=>JSON.stringify([r.type,r.id||'',r.size||'',r.flavors||[]])===key && !(r.extras||[]).length);
-    if(existing)existing.qty++;else cart.push({...row,qty:1,extras:[]});
+    if(existing)existing.qty+=qty;else cart.push({...row,qty,extras:[]});
     save();updateCount();guide('Item adicionado. Clique no carrinho para revisar seu pedido.');
   }
   function updateCount(){const n=document.getElementById('pizza-count');if(n)n.textContent=cart.reduce((sum,r)=>sum+r.qty,0);}
+  function quantityControl(label,onChange){
+    const wrap=el('div','qty-control menu-quantity'),input=el('input');
+    input.type='number';input.min='1';input.step='1';input.value='1';
+    input.setAttribute('aria-label','Quantidade de '+label);
+    let value=1;
+    const minus=btn('−','',()=>set(value-1)),plus=btn('+','',()=>set(value+1));
+    minus.setAttribute('aria-label','Diminuir quantidade de '+label);
+    plus.setAttribute('aria-label','Aumentar quantidade de '+label);
+    function set(n){value=Number.isSafeInteger(n)&&n>=1?n:1;input.value=value;minus.disabled=value===1;onChange(value);}
+    input.addEventListener('input',()=>{const n=input.valueAsNumber;if(Number.isSafeInteger(n)&&n>=1){value=n;minus.disabled=n===1;onChange(n);}});
+    input.addEventListener('change',()=>set(input.valueAsNumber));
+    minus.disabled=true;wrap.append(minus,input,plus);return wrap;
+  }
   function selectOptions(values,selected){const s=el('select','field-control');values.forEach(v=>{const o=el('option','',v.name);o.value=v.id;s.append(o);});s.value=selected;return s;}
   function field(text,control){const label=el('label','field-label');label.append(el('span','',text),control);label.style.display='grid';label.style.gap='5px';return label;}
   function builder(){
@@ -64,19 +77,21 @@
     const first=selectOptions(flavors,'marg'),second=selectOptions(flavors,'cal');
     const secondField=field('Segundo sabor',second);secondField.hidden=true;
     fields.append(field('Primeiro sabor',first),secondField);
-    const cost=el('div','builder-price'),amount=el('strong');cost.append(el('span','','Valor da pizza'),amount);
+    let qty=1;
+    const cost=el('div','builder-price'),amount=el('strong');cost.append(el('span','','Total das pizzas'),amount);
+    const quantity=quantityControl('pizza',n=>{qty=n;refresh();});
     const note=el('p','builder-note','Para dois sabores, o valor é o do sabor de maior preço.');
-    const addButton=btn('Adicionar ao carrinho','solid',()=>{const ids=chosen();if(!ids)return;add({type:'pizza',size:size.value,flavors:ids.slice().sort()});addButton.textContent='Adicionado ✓';setTimeout(()=>addButton.textContent='Adicionar ao carrinho',1500);});
+    const addButton=btn('Adicionar ao carrinho','solid',()=>{const ids=chosen();if(!ids)return;add({type:'pizza',size:size.value,flavors:ids.slice().sort()},qty);addButton.textContent='Adicionado ✓';setTimeout(()=>addButton.textContent='Adicionar ao carrinho',1500);});
     function chosen(){if(one.checked)return [first.value];return first.value===second.value?null:[first.value,second.value];}
     function refresh(){
       secondField.hidden=!two.checked;
       if(two.checked && first.value===second.value)second.value=flavors.find(f=>f.id!==first.value).id;
-      const ids=chosen();amount.textContent=ids?fmt(pizzaPrice(size.value,ids)):'Escolha sabores diferentes';
+      const ids=chosen();amount.textContent=ids?fmt(pizzaPrice(size.value,ids)*qty):'Escolha sabores diferentes';
       addButton.disabled=!ids;
     }
     [size,one,two,first,second].forEach(c=>c.addEventListener('change',refresh));
     two.addEventListener('change',()=>{if(two.checked)guide('Escolha dois sabores diferentes. O preço considera o sabor de maior valor.');});
-    fields.append(cost,note,addButton);refresh();return box;
+    fields.append(quantity,cost,note,addButton);refresh();return box;
   }
   const categories=[['pizzas','Pizzas'],['hamburgueres','Hambúrgueres'],['combos','Combos'],['lasanhas','Lasanhas'],['bebidas','Bebidas']];
   function menu(){
@@ -89,8 +104,12 @@
         foods.filter(f=>f.cat===id).forEach(f=>{
           const card=el('article','food-card'),photo=image(f.img,'Imagem ilustrativa de '+f.name),info=el('div','food-info');
           info.append(el('h3','',f.name),el('p','',f.desc),el('strong','food-price',fmt(f.price)));
-          const b=btn('Adicionar ao carrinho','solid',()=>{add({type:'food',id:f.id});b.textContent='Adicionado ✓';setTimeout(()=>b.textContent='Adicionar ao carrinho',1500);});
-          info.append(b);card.append(photo,info);grid.append(card);
+          let qty=1;
+          const totalLabel=el('span','menu-item-total','Total: '+fmt(f.price));
+          const quantity=quantityControl(f.name,n=>{qty=n;totalLabel.textContent='Total: '+fmt(round(f.price*n));});
+          const b=btn('Adicionar ao carrinho','solid',()=>{add({type:'food',id:f.id},qty);b.textContent='Adicionado ✓';setTimeout(()=>b.textContent='Adicionar ao carrinho',1500);});
+          const actions=el('div','food-actions');actions.append(quantity,b);
+          info.append(actions,totalLabel);card.append(photo,info);grid.append(card);
         });section.append(grid);
       }catalog.append(section);
     });
@@ -143,7 +162,7 @@
     send.addEventListener('click',()=>{
       if(!cart.length)return;
       if(!form.reportValidity()){guide('Preencha o bairro, a rua e o número para delivery.');return;}
-      const order={id:String(Date.now()).slice(-6),created:new Date().toISOString(),items:cart.map(r=>({...r,name:name(r),amount:line(r)})),fulfillment:delivery()?'Delivery':'Retirada',district:delivery()?district.value:'',address:delivery()?street.value.trim()+', '+number.value.trim()+(extraInput.value.trim()?' · '+extraInput.value.trim():''):'',fee:fee()};
+      const order={id:String(Date.now()).slice(-6),created:new Date().toISOString(),status:'Novo',items:cart.map(r=>({...r,name:name(r),amount:line(r)})),fulfillment:delivery()?'Delivery':'Retirada',district:delivery()?district.value:'',address:delivery()?street.value.trim()+', '+number.value.trim()+(extraInput.value.trim()?' · '+extraInput.value.trim():''):'',fee:fee()};
       order.total=round(order.items.reduce((s,r)=>s+r.amount,0)+order.fee);
       write(orderKey,order);cart=[];save();send.disabled=true;document.getElementById('pizza-success').hidden=false;
       setTimeout(()=>location.href='pizza-painel.html',2000);
@@ -153,7 +172,21 @@
   function panel(){
     const target=document.getElementById('pizza-panel'),order=read(orderKey,null);
     if(!order){target.append(el('p','empty-state','Nenhum pedido de demonstração disponível.'));return;}
-    const card=el('article','panel-card');card.append(el('h2','','Pedido #'+order.id),el('p','','Recebido · '+new Date(order.created).toLocaleString('pt-BR')));
+    const statuses=['Novo','Em preparação','Aguardando retirada','Enviado','Concluído'];
+    const card=el('article','panel-card'),head=el('div','panel-status-head');
+    const badge=el('span','order-status-badge');
+    badge.setAttribute('role','status');badge.setAttribute('aria-live','polite');
+    head.append(el('h2','','Pedido #'+order.id),badge);
+    card.append(head,el('p','','Recebido · '+new Date(order.created).toLocaleString('pt-BR')));
+    const statusField=el('label','panel-status-field'),select=el('select','field-control');
+    statusField.append(el('span','field-label','Status do pedido'),select);
+    statuses.forEach(status=>{const option=el('option','',status);option.value=status;select.append(option);});
+    select.value=statuses.includes(order.status)?order.status:'Novo';
+    function updateStatus(){
+      order.status=select.value;badge.textContent=order.status;badge.dataset.status=String(statuses.indexOf(order.status));write(orderKey,order);
+    }
+    select.addEventListener('change',()=>{updateStatus();guide('Status atualizado no painel de demonstração.');});
+    updateStatus();card.append(statusField);
     order.items.forEach(r=>{const l=el('div','summary-line');const info=el('div','',r.qty+' × '+r.name);if(r.extras?.length)info.append(el('p','muted','Acompanhamentos: '+r.extras.join(', ')));l.append(info,el('strong','',fmt(r.amount)));card.append(l);});
     card.append(el('p','',order.fulfillment+(order.district?' · '+order.district+' · '+order.address:'')));
     if(order.fulfillment==='Delivery')card.append(el('p','','Entrega: '+fmt(order.fee)));

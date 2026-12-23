@@ -4,7 +4,7 @@
     root:['Escolha Doceria ou Pizzaria para explorar um modelo.'],
     pizza:['Monte uma pizza ou adicione outro produto ao carrinho.'],
     'pizza-checkout':['Revise os itens e escolha retirada ou delivery.'],
-    'pizza-panel':['Confira o pedido recebido no painel demonstrativo.']
+    'pizza-panel':['Use o seletor para simular as etapas do pedido no painel.']
   };
   let timer,fade;
   function show(message){
