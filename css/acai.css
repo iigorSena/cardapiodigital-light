@@ -50,3 +50,7 @@
   .acai-ready-photo { aspect-ratio:1.85; }
   .acai-builder .food-photo { position:static; height:160px; }
 }
+
+.acai-theme .cart-button { display:inline-flex; align-items:center; gap:8px; }
+.acai-theme .cart-icon { display:block; width:21px; height:21px; flex:0 0 auto; }
+@media(max-width:720px) { .acai-theme .cart-icon { width:19px; height:19px; } }
