@@ -81,7 +81,7 @@
       input.addEventListener('change',()=>{if(input.checked)selected.add(t.id);else selected.delete(t.id);sync();});
     });
     fields.append(set,quantity(qty,n=>{qty=n;update();},'açaí'),total);
-    const button=btn('Adicionar ao carrinho','solid',()=>{add({size,base,toppings:[...selected].sort(),qty});button.textContent='Adicionado ✓';setTimeout(()=>button.textContent='Adicionar ao carrinho',1500);});
+    const button=btn('Adicionar ao carrinho','solid',()=>{add({size,base,toppings:[...selected].sort(),qty});selected.clear();sync();button.disabled=true;button.textContent='Adicionado';setTimeout(()=>{button.disabled=false;button.textContent='Adicionar outro';},1000);});
     fields.append(button);sync();
   }
   function checkout(){
