@@ -84,7 +84,7 @@
     const quantity=quantityControl('pizza',n=>{qty=n;refresh();});
     const breakdown=el('p','pizza-breakdown');breakdown.setAttribute('aria-live','polite');
     const note=el('p','builder-note','Em dois sabores, cada metade custa 50% do preço do respectivo sabor.');
-    const addButton=btn('Adicionar ao carrinho','solid',()=>{const ids=chosen();if(!ids)return;add({type:'pizza',size:size.value,flavors:ids.slice().sort()},qty);addButton.textContent='Adicionado ✓';setTimeout(()=>addButton.textContent='Adicionar ao carrinho',1500);});
+    const addButton=btn('Adicionar ao carrinho','solid cart-action',()=>{const ids=chosen();if(!ids)return;add({type:'pizza',size:size.value,flavors:ids.slice().sort()},qty);addButton.textContent='Adicionado ✓';setTimeout(()=>addButton.textContent='Adicionar ao carrinho',1500);});
     function chosen(){if(one.checked)return [first.value];return first.value===second.value?null:[first.value,second.value];}
     function refresh(){
       secondField.hidden=!two.checked;
@@ -116,7 +116,7 @@
           let qty=1;
           const totalLabel=el('span','menu-item-total','Total: '+fmt(f.price));
           const quantity=quantityControl(f.name,n=>{qty=n;totalLabel.textContent='Total: '+fmt(round(f.price*n));});
-          const b=btn('Adicionar ao carrinho','solid',()=>{add({type:'food',id:f.id},qty);b.textContent='Adicionado ✓';setTimeout(()=>b.textContent='Adicionar ao carrinho',1500);});
+          const b=btn('Adicionar ao carrinho','solid cart-action',()=>{add({type:'food',id:f.id},qty);b.textContent='Adicionado ✓';setTimeout(()=>b.textContent='Adicionar ao carrinho',1500);});
           const actions=el('div','food-actions');actions.append(quantity,b);
           info.append(actions,totalLabel);card.append(photo,info);grid.append(card);
         });section.append(grid);

@@ -56,7 +56,7 @@
       let qty=1;const total=el('div','builder-price'),amount=el('strong');total.append(el('span','','Total'),amount);
       function update(){amount.textContent=fmt(p.prices[sizes.findIndex(s=>s.id===select.value)]*qty);}
       select.addEventListener('change',update);
-      const button=btn('Adicionar ao carrinho','solid',()=>{add({preset:p.id,size:select.value,base:'classic',toppings:p.toppings.slice().sort(),qty});button.textContent='Adicionado ✓';setTimeout(()=>button.textContent='Adicionar ao carrinho',1500);});
+      const button=btn('Adicionar ao carrinho','solid cart-action',()=>{add({preset:p.id,size:select.value,base:'classic',toppings:p.toppings.slice().sort(),qty});button.textContent='Adicionado ✓';setTimeout(()=>button.textContent='Adicionar ao carrinho',1500);});
       body.append(el('h3','',p.name),el('p','muted',p.toppings.map(id=>find(toppings,id).name).join(' · ')),label,quantity(1,n=>{qty=n;update();},p.name),total,button);
       card.append(photo,body);mount.append(card);update();
     });
@@ -81,7 +81,7 @@
       input.addEventListener('change',()=>{if(input.checked)selected.add(t.id);else selected.delete(t.id);sync();});
     });
     fields.append(set,quantity(qty,n=>{qty=n;update();},'açaí'),total);
-    const button=btn('Adicionar ao carrinho','solid',()=>{add({size,base,toppings:[...selected].sort(),qty});selected.clear();sync();button.disabled=true;button.textContent='Adicionado';setTimeout(()=>{button.disabled=false;button.textContent='Adicionar outro';},1000);});
+    const button=btn('Adicionar ao carrinho','solid cart-action',()=>{add({size,base,toppings:[...selected].sort(),qty});selected.clear();sync();button.disabled=true;button.textContent='Adicionado';setTimeout(()=>{button.disabled=false;button.textContent='Adicionar outro';},1000);});
     fields.append(button);sync();
   }
   function checkout(){

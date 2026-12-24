@@ -1,7 +1,7 @@
-.sorv-theme { --ink:#87401f; --green:#ad5a2b; --accent:#c26631; --paper:#fffaf4; --line:#eadbce; --muted:#705c50; background:#f8f1e9; color:#37271f; }
+.sorv-theme { --ink:#9b315e; --green:#bf4a79; --accent:#d45384; --paper:#fffafd; --line:#efd5e0; --muted:#745967; background:#fff2f7; color:#39212b; }
 .sorv-theme .cart-button { display:inline-flex; align-items:center; gap:8px; }
 .sorv-theme .cart-icon { display:block; width:21px; height:21px; flex:0 0 auto; }
-.sorv-banner { display:block; min-height:230px; padding:clamp(24px,5vw,55px); border-radius:24px; color:#fff; text-decoration:none; background:linear-gradient(90deg,#592815ed,#59281580 56%,#59281510),url('../img/sorveteria/napolitano.webp') center 44%/cover; }
+.sorv-banner { display:block; min-height:230px; padding:clamp(24px,5vw,55px); border-radius:24px; color:#fff; text-decoration:none; background:linear-gradient(90deg,#68213fea,#68213f80 56%,#68213f10),url('../img/sorveteria/napolitano.webp') center 44%/cover; }
 .sorv-banner h1 { font:500 clamp(2.3rem,5vw,4rem)/1.05 Georgia,serif; margin:10px 0; }
 .sorv-banner p,.sorv-banner .kicker { color:#fff4e9; }
 .sorv-banner p { max-width:450px; }
@@ -14,6 +14,13 @@
 .sorv-card-body h2 { color:var(--ink); font:500 1.5rem/1.2 Georgia,serif; }
 .sorv-card-body .field-label { display:grid; gap:5px; }
 .sorv-card-body .solid { width:100%; }
+.sorv-card .sorv-add,#sorv-custom-add { display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+.sorv-card .sorv-add::before,#sorv-custom-add::before { content:""; width:1.15em; height:1.15em; flex:0 0 auto; background:currentColor; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='21' r='1'/%3E%3Ccircle cx='20' cy='21' r='1'/%3E%3Cpath d='M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6'/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='21' r='1'/%3E%3Ccircle cx='20' cy='21' r='1'/%3E%3Cpath d='M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6'/%3E%3C/svg%3E") center/contain no-repeat; }
+.sorv-card .sorv-add.sorv-added::before { display:none; }
+.sorv-added { display:inline-flex; justify-content:center; align-items:center; gap:8px; background:#a63461 !important; color:#fff !important; }
+.added-check { width:20px; height:20px; color:#fff; }
+.sorv-review-details { display:grid; gap:4px; }
+.sorv-review-details p { margin:0; }
 .sorv-theme .qty-control button { background:#f4e8dd; }
 .sorv-builder { display:grid; grid-template-columns:minmax(180px,.75fr) minmax(0,1.25fr); gap:22px; padding:clamp(16px,3vw,26px); border:1px solid var(--line); border-radius:22px; background:var(--paper); box-shadow:var(--shadow); }
 .sorv-builder-photo { position:sticky; top:92px; align-self:start; aspect-ratio:1; overflow:hidden; border-radius:16px; }
