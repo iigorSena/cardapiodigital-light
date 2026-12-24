@@ -1,0 +1,37 @@
+.sorv-theme { --ink:#87401f; --green:#ad5a2b; --accent:#c26631; --paper:#fffaf4; --line:#eadbce; --muted:#705c50; background:#f8f1e9; color:#37271f; }
+.sorv-theme .cart-button { display:inline-flex; align-items:center; gap:8px; }
+.sorv-theme .cart-icon { display:block; width:21px; height:21px; flex:0 0 auto; }
+.sorv-banner { display:block; min-height:230px; padding:clamp(24px,5vw,55px); border-radius:24px; color:#fff; text-decoration:none; background:linear-gradient(90deg,#592815ed,#59281580 56%,#59281510),url('../img/sorveteria/napolitano.webp') center 44%/cover; }
+.sorv-banner h1 { font:500 clamp(2.3rem,5vw,4rem)/1.05 Georgia,serif; margin:10px 0; }
+.sorv-banner p,.sorv-banner .kicker { color:#fff4e9; }
+.sorv-banner p { max-width:450px; }
+.sorv-banner strong { display:inline-block; padding:10px 15px; margin-top:8px; border-radius:12px; background:white; color:var(--ink); }
+.sorv-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:17px; margin-top:16px; }
+.sorv-card { overflow:hidden; border:1px solid var(--line); border-radius:19px; background:var(--paper); box-shadow:var(--shadow); }
+.sorv-card-photo { display:block; width:100%; aspect-ratio:1.65; object-fit:cover; }
+.sorv-card-body { display:grid; gap:10px; padding:17px; }
+.sorv-card-body h2,.sorv-card-body p { margin:0; }
+.sorv-card-body h2 { color:var(--ink); font:500 1.5rem/1.2 Georgia,serif; }
+.sorv-card-body .field-label { display:grid; gap:5px; }
+.sorv-card-body .solid { width:100%; }
+.sorv-theme .qty-control button { background:#f4e8dd; }
+.sorv-builder { display:grid; grid-template-columns:minmax(180px,.75fr) minmax(0,1.25fr); gap:22px; padding:clamp(16px,3vw,26px); border:1px solid var(--line); border-radius:22px; background:var(--paper); box-shadow:var(--shadow); }
+.sorv-builder-photo { position:sticky; top:92px; align-self:start; aspect-ratio:1; overflow:hidden; border-radius:16px; }
+.sorv-builder-photo img { display:block; width:100%; height:100%; object-fit:cover; }
+.sorv-builder-fields { display:grid; align-content:start; gap:13px; }
+.sorv-builder-fields fieldset { min-width:0; margin:0; padding:11px 13px; border:1px solid var(--line); border-radius:13px; }
+.sorv-builder-fields legend { color:var(--ink); font-weight:700; }
+.sorv-builder-fields fieldset p { margin:4px 0 8px; }
+.sorv-size-options,.sorv-flavor-options { display:flex; flex-wrap:wrap; gap:8px; }
+.sorv-size-options label,.sorv-flavor-options label { display:flex; align-items:center; gap:6px; padding:8px 10px; border-radius:9px; background:#f5e9de; }
+.sorv-theme input[type=checkbox],.sorv-theme input[type=radio] { accent-color:var(--green); }
+.sorv-topping-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 12px; }
+.sorv-topping-grid label { min-width:0; display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid var(--line); }
+.sorv-topping-grid label img { width:38px; height:38px; object-fit:cover; border-radius:50%; flex:0 0 auto; }
+.sorv-topping-grid label span { flex:1; }
+.sorv-topping-grid label small { white-space:nowrap; color:var(--ink); }
+.sorv-topping-grid label:has(input:disabled) { opacity:.5; }
+.sorv-theme [hidden] { display:none !important; }
+#sorv-delivery-fields:not([hidden]) { display:grid; gap:8px; }
+.sorv-theme .success-overlay { background:#59281599; }
+@media(max-width:720px) { .sorv-grid { grid-template-columns:1fr; } .sorv-card-photo { aspect-ratio:1.8; } .sorv-builder { grid-template-columns:1fr; } .sorv-builder-photo { position:static; aspect-ratio:1.7; } .sorv-topping-grid { grid-template-columns:1fr; } }

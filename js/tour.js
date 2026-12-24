@@ -1,14 +1,18 @@
 (function(){
   'use strict';
   const messages={
-    root:['Escolha Doceria, Pizzaria ou Açaíteria para explorar um modelo.'],
+    root:['Escolha Doceria, Pizzaria, Açaíteria ou Sorveteria para explorar um modelo.'],
     pizza:['Monte uma pizza ou adicione outro produto ao carrinho.'],
     'pizza-checkout':['Revise os itens e escolha retirada ou delivery.'],
     'pizza-panel':['Use o seletor para simular as etapas do pedido no painel.'],
     acai:['Escolha um açaí pronto ou abra Monte seu açaí para personalizar.'],
     'acai-build':['Escolha o tamanho, a base e os acompanhamentos do seu açaí.'],
     'acai-checkout':['Revise seu açaí e escolha retirada ou delivery.'],
-    'acai-panel':['Use o seletor para simular o status do pedido.']
+    'acai-panel':['Use o seletor para simular o status do pedido.'],
+    sorveteria:['Escolha um sabor pronto ou abra Monte seu sorvete.'],
+    'sorveteria-build':['Escolha tamanho, sabores e coberturas para o seu sorvete.'],
+    'sorveteria-checkout':['Confira os itens e escolha retirada ou delivery.'],
+    'sorveteria-panel':['Acompanhe as etapas do pedido demonstrativo.']
   };
   let timer,fade;
   function show(message){
