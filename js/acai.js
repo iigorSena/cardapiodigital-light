@@ -5,6 +5,12 @@
   const toppings=[
     {id:'granola',name:'Granola',price:0},{id:'banana',name:'Banana',price:0},{id:'coco',name:'Coco ralado',price:0},{id:'pacoca',name:'Paçoca',price:0},{id:'morango',name:'Morango',price:3},{id:'leite',name:'Leite em pó',price:2},{id:'creme',name:'Creme de avelã',price:5},{id:'castanha',name:'Castanha',price:4}
   ];
+  const presets=[
+    {id:'tradicional',name:'Clássico de banana e granola',image:'tradicional',toppings:['banana','granola'],prices:[20,28,36]},
+    {id:'morango',name:'Morango com leite em pó',image:'morango',toppings:['morango','leite'],prices:[23,31,39]},
+    {id:'coco',name:'Coco com paçoca',image:'coco',toppings:['coco','pacoca','banana'],prices:[22,30,38]},
+    {id:'chocolate',name:'Avelã e castanha',image:'chocolate',toppings:['creme','castanha'],prices:[26,34,42]}
+  ];
   const cartKey='acai-demo-cart-v1',orderKey='acai-demo-order-v1';
   const money=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}),fmt=n=>money.format(n);
   const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
@@ -13,12 +19,12 @@
   function read(key,fallback){try{return JSON.parse(sessionStorage.getItem(key))??fallback;}catch{return fallback;}}
   function write(key,value){sessionStorage.setItem(key,JSON.stringify(value));}
   const find=(list,id)=>list.find(x=>x.id===id);
-  function valid(r){return r&&find(sizes,r.size)&&find(bases,r.base)&&Array.isArray(r.toppings)&&r.toppings.every(id=>find(toppings,id))&&Number.isSafeInteger(r.qty)&&r.qty>0;}
+  function valid(r){return r&&(!r.preset||find(presets,r.preset))&&find(sizes,r.size)&&find(bases,r.base)&&Array.isArray(r.toppings)&&r.toppings.every(id=>find(toppings,id))&&Number.isSafeInteger(r.qty)&&r.qty>0;}
   let cart=read(cartKey,[]);cart=Array.isArray(cart)?cart.filter(valid):[];
   const save=()=>write(cartKey,cart);
-  const unitPrice=r=>find(sizes,r.size).price+find(bases,r.base).price+r.toppings.reduce((s,id)=>s+find(toppings,id).price,0);
+  const unitPrice=r=>r.preset?find(presets,r.preset).prices[sizes.findIndex(s=>s.id===r.size)]:find(sizes,r.size).price+find(bases,r.base).price+r.toppings.reduce((s,id)=>s+find(toppings,id).price,0);
   const line=r=>unitPrice(r)*r.qty;
-  const desc=r=>find(sizes,r.size).name+' · '+find(bases,r.base).name;
+  const desc=r=>find(sizes,r.size).name+' · '+(r.preset?find(presets,r.preset).name:find(bases,r.base).name);
   const toppingNames=r=>r.toppings.map(id=>find(toppings,id).name).join(', ');
   function quantity(value,change,label){
     const wrap=el('div','qty-control menu-quantity'),input=el('input');input.type='number';input.min='1';input.step='1';input.value=value;input.setAttribute('aria-label','Quantidade de '+label);
@@ -31,7 +37,7 @@
   }
   function count(){const n=document.getElementById('acai-count');if(n)n.textContent=cart.reduce((s,r)=>s+r.qty,0);}
   function add(row){
-    const key=r=>JSON.stringify([r.size,r.base,r.toppings.slice().sort()]);
+    const key=r=>JSON.stringify([r.preset||'',r.size,r.base,r.toppings.slice().sort()]);
     const old=cart.find(r=>key(r)===key(row));if(old)old.qty+=row.qty;else cart.push(row);
     save();count();guide('Açaí adicionado. Clique no carrinho para revisar.');
   }
@@ -40,6 +46,20 @@
     items.forEach(item=>{const label=el('label'),input=el('input');input.type='radio';input.name=title;input.value=item.id;input.checked=item.id===selected;
       label.append(input,document.createTextNode(item.name+(item.price?' · '+fmt(item.price):'')));group.append(label);
       input.addEventListener('change',()=>{if(input.checked)change(item.id);});});return field;
+  }
+  function readyMenu(){
+    count();const mount=document.getElementById('acai-ready');
+    presets.forEach(p=>{
+      const card=el('article','acai-ready-card'),photo=el('img','acai-ready-photo');photo.src='img/acai/'+p.image+'.webp';photo.alt=p.name;photo.loading='lazy';
+      const body=el('div','acai-ready-body'),label=el('label','field-label','Tamanho'),select=el('select','field-control');
+      sizes.forEach((s,i)=>{const option=el('option','',s.name+' · '+fmt(p.prices[i]));option.value=s.id;select.append(option);});select.value='500';label.append(select);
+      let qty=1;const total=el('div','builder-price'),amount=el('strong');total.append(el('span','','Total'),amount);
+      function update(){amount.textContent=fmt(p.prices[sizes.findIndex(s=>s.id===select.value)]*qty);}
+      select.addEventListener('change',update);
+      const button=btn('Adicionar ao carrinho','solid',()=>{add({preset:p.id,size:select.value,base:'classic',toppings:p.toppings.slice().sort(),qty});button.textContent='Adicionado ✓';setTimeout(()=>button.textContent='Adicionar ao carrinho',1500);});
+      body.append(el('h3','',p.name),el('p','muted',p.toppings.map(id=>find(toppings,id).name).join(' · ')),label,quantity(1,n=>{qty=n;update();},p.name),total,button);
+      card.append(photo,body);mount.append(card);update();
+    });
   }
   function menu(){
     count();const mount=document.getElementById('acai-builder'),box=el('div','acai-builder'),photo=el('div','food-photo'),img=el('img');
@@ -56,14 +76,13 @@
       checks.forEach(({input,t})=>{input.checked=selected.has(t.id);input.disabled=t.price===0&&free>=3&&!selected.has(t.id);});update();}
     toppings.forEach(t=>{
       const label=el('label'),input=el('input');input.type='checkbox';input.value=t.id;checks.push({input,t});
-      label.append(input,el('span','',t.name),el('small','',t.price?'+'+fmt(t.price):'Grátis'));set.append(label);
+      const thumb=el('img','topping-thumb');thumb.src='img/acai/'+(t.id==='morango'?'morango-extra':t.id==='coco'?'coco-ralado':t.id)+'.webp';thumb.alt='';thumb.loading='lazy';
+      label.append(input,thumb,el('span','',t.name),el('small','',t.price?'+'+fmt(t.price):'Grátis'));set.append(label);
       input.addEventListener('change',()=>{if(input.checked)selected.add(t.id);else selected.delete(t.id);sync();});
     });
     fields.append(set,quantity(qty,n=>{qty=n;update();},'açaí'),total);
     const button=btn('Adicionar ao carrinho','solid',()=>{add({size,base,toppings:[...selected].sort(),qty});button.textContent='Adicionado ✓';setTimeout(()=>button.textContent='Adicionar ao carrinho',1500);});
     fields.append(button);sync();
-    const grid=document.getElementById('acai-extras');
-    toppings.filter(t=>t.price>0).forEach(t=>{const chip=el('div','extra-chip');chip.append(el('strong','',t.name),el('span','muted','+'+fmt(t.price)+' por copo'));grid.append(chip);});
   }
   function checkout(){
     const list=document.getElementById('acai-review'),summary=document.getElementById('acai-summary'),send=document.getElementById('acai-send');
@@ -114,5 +133,5 @@
     if(order.fulfillment==='Delivery')card.append(el('p','','Entrega: '+fmt(order.fee)));
     card.append(el('div','summary-total','Total: '+fmt(order.total)));mount.append(card);
   }
-  const page=document.body.dataset.guide;if(page==='acai')menu();if(page==='acai-checkout')checkout();if(page==='acai-panel')panel();
+  const page=document.body.dataset.guide;if(page==='acai')readyMenu();if(page==='acai-build')menu();if(page==='acai-checkout')checkout();if(page==='acai-panel')panel();
 })();

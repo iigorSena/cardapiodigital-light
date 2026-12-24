@@ -19,9 +19,6 @@
 .acai-toppings small { color:var(--ink); white-space:nowrap; }
 .acai-toppings label:has(input:disabled) { opacity:.55; }
 .acai-theme input[type=checkbox],.acai-theme input[type=radio] { accent-color:var(--green); }
-.extra-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:10px; }
-.extra-chip { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:11px; display:grid; gap:4px; }
-.extra-chip strong { color:var(--ink); }
 .acai-review { display:grid; gap:12px; }
 .acai-review .review-entry { margin:0; }
 .acai-theme .qty-control button { background:#f0e1f7; }
@@ -32,3 +29,24 @@
 
 .acai-theme [hidden] { display:none !important; }
 #acai-delivery-fields:not([hidden]) { display:grid; gap:8px; }
+
+/* Cardápio de copos prontos */
+.acai-banner { text-decoration:none; transition:box-shadow .2s; }
+.acai-banner:hover,.acai-banner:focus-visible { box-shadow:0 8px 24px #54246940; }
+.acai-banner strong { display:inline-block; padding:10px 15px; margin-top:8px; border-radius:12px; background:white; color:#542469; }
+.acai-ready-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+.acai-ready-card { border:1px solid var(--line); background:var(--paper); border-radius:20px; overflow:hidden; box-shadow:var(--shadow); }
+.acai-ready-photo { display:block; width:100%; aspect-ratio:1.7; object-fit:cover; }
+.acai-ready-body { padding:18px; display:grid; gap:11px; }
+.acai-ready-body h3,.acai-ready-body p { margin:0; }
+.acai-ready-body h3 { color:var(--ink); font-size:1.25rem; }
+.acai-ready-body .field-label { display:grid; gap:5px; }
+.acai-ready-body .solid { width:100%; }
+.acai-builder .food-photo { height:auto; min-height:0; aspect-ratio:1; align-self:start; position:sticky; top:92px; }
+.acai-toppings label { min-height:48px; }
+.topping-thumb { width:36px; height:36px; object-fit:cover; border-radius:50%; flex-shrink:0; }
+@media(max-width:720px) {
+  .acai-ready-grid { grid-template-columns:1fr; }
+  .acai-ready-photo { aspect-ratio:1.85; }
+  .acai-builder .food-photo { position:static; height:160px; }
+}
